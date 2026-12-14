@@ -1,26 +1,531 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   Tender design tokens (DESIGN_BRIEF.md v1 + "Theme revision"). Light mode only.
+   1. Raw tokens as CSS variables in :root.
+   2. Mapped into the Tailwind theme (colors, fonts, radii, shadows, type scale).
+   Theme measured from the reference product: Geist, #212529 text, #232D36 headings,
+   blue #3395FF buttons / #007BFF focus, white cards on a faint green-gray page.
+   ========================================================================== */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Core */
+  --bg: #eef2fc; /* solid fallback for the gradient below */
+  --bg-gradient: linear-gradient(135deg, #e6e9fb 0%, #e9eefc 35%, #e3f0fd 70%, #eaf5fe 100%);
+  --surface: #ffffff;
+  --surface-2: #f2f5fb;
+  --border: #e4e8f1;
+  --border-strong: #cfd6e4;
+  --text-1: #141a2e;
+  --text-2: #3f4962;
+  --text-3: #566177; /* >= 5:1 on the lavender bg and white; the reference grey is too light */
+  --heading: #0f1530;
+
+  /* Accent roles (contrast notes in DESIGN_BRIEF.md "Theme revision"):
+     --accent         text links and link-like text: >= 4.5:1 on white and on --bg
+     --accent-solid   non-text fills (checkbox, switch, stepper, meter, borders): reference #007BFF
+     --accent-button  filled button background, white 600 label: reference #3395FF */
+  --accent: #1558c8;
+  --accent-hover: #0f45a0;
+  --accent-solid: #1f6feb;
+  --accent-button: #1f6feb; /* white label 4.6:1 */
+  --accent-button-hover: #1a5fd0;
+  --accent-tint: #e6eefe;
+  --success: #1b6e45;
+  --warning: #8a5300;
+  --danger: #c0281f;
+  --info: #0e6574;
+  --focus-ring: #1f6feb;
+  --glow: rgba(31, 111, 235, 0.25);
+  --scrim: rgba(35, 45, 54, 0.45);
+  --link-visited: #5a4a9a;
+  --selection: #cce4ff;
+  --danger-border: #f0b3ae;
+
+  /* Map / selection */
+  --map-selected: #008af6;
+  --map-unselected: #d5d8dc;
+
+  /* Chips: foreground on tint */
+  --chip-neutral-fg: #495057;
+  --chip-neutral-bg: #e9ecef;
+  --chip-accent-fg: #0a5cb8;
+  --chip-accent-bg: #e3f0ff;
+  --chip-success-fg: #1b6e45;
+  --chip-success-bg: #e4f1ea;
+  --chip-won-fg: #14583a;
+  --chip-won-bg: #d6ebdf;
+  --chip-warning-fg: #7a4a00;
+  --chip-warning-bg: #fbefd5;
+  --chip-danger-fg: #a32019;
+  --chip-danger-bg: #fae6e4;
+  --chip-info-fg: #0b5a68;
+  --chip-info-bg: #dfeff2;
+
+  /* Winnability meter ramp (blue) */
+  --meter-strong: #1f6feb;
+  --meter-fair: #4da3ff;
+  --meter-weak: #99c9ff;
+  --meter-unlikely: #c9ddf2;
+  --meter-track: #e3e8ec;
+
+  /* Chart / category set (restrained 6; all >= 3:1 on white for marks) */
+  --chart-1: #1f6feb; /* blue */
+  --chart-2: #7c5ce0; /* violet */
+  --chart-3: #12a594; /* teal */
+  --chart-4: #e8912d; /* amber */
+  --chart-5: #d8497a; /* rose */
+  --chart-6: #5b6b8c; /* slate */
+  --chart-grid: #e4e8f1;
+
+  /* Icon tile tints: bg + fg (fg >= 4.5:1 on its bg) */
+  --tile-blue-bg: #e3edfe;   --tile-blue-fg: #1558c8;
+  --tile-violet-bg: #ece8fb; --tile-violet-fg: #5b3fc4;
+  --tile-green-bg: #dff4ec;  --tile-green-fg: #0f6b4a;
+  --tile-amber-bg: #fdeed8;  --tile-amber-fg: #8a5300;
+  --tile-rose-bg: #fbe4ec;   --tile-rose-fg: #b02458;
+  --tile-slate-bg: #e8ecf4;  --tile-slate-fg: #3f4962;
+
+  /* Radius: 4 chips, 6 inputs, 8 buttons/menus, 16 cards, 18 dialogs, r6 20, r7 24 */
+  --r-0: 0;
+  --r-1: 6px;
+  --r-2: 12px;
+  --r-3: 14px;
+  --r-4: 20px;
+  --r-5: 22px;
+  --r-6: 20px;
+  --r-7: 24px;
+
+  /* Elevation: very soft, bluish */
+  --elev-card: 0 1px 2px rgba(30, 45, 100, 0.04), 0 8px 24px rgba(30, 45, 100, 0.05);
+  --elev-l1: 0 4px 12px rgba(30, 45, 100, 0.08), 0 12px 32px rgba(30, 45, 100, 0.08), 0 0 0 1px #e4e8f1;
+  --elev-l2: 0 24px 64px rgba(30, 45, 100, 0.18), 0 0 0 1px #e4e8f1;
+  --shadow-raise: 0 1px 2px rgba(30, 45, 100, 0.05), 0 6px 18px rgba(30, 45, 100, 0.07);
+
+  /* Motion */
+  --ease-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --dur-hover: 120ms;
+  --dur-chip: 150ms;
+  --dur-popover-in: 150ms;
+  --dur-popover-out: 100ms;
+  --dur-layer-in: 200ms;
+  --dur-layer-out: 140ms;
+
+  /* Layout constants */
+  --h-row: 40px;
+  --h-row-compact: 32px;
+  --h-control: 40px;
+  --h-control-lg: 50px;
+  --h-topbar: 56px;
+  --w-sidebar: 220px;
+  --w-sidebar-rail: 56px;
+  --w-drawer: 560px;
+  --w-dialog: 480px;
+  --page-pad: 24px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+/* `static` so every token is emitted even before a utility uses it. */
+@theme static {
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --blur-*: initial;
+  --ease-*: initial;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  /* Colors: bg-bg, bg-surface, text-text-1, border-border, text-accent ... */
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #ffffff;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text-1: var(--text-1);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-heading: var(--heading);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-solid: var(--accent-solid);
+  --color-accent-button: var(--accent-button);
+  --color-accent-button-hover: var(--accent-button-hover);
+  --color-accent-tint: var(--accent-tint);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-danger-border: var(--danger-border);
+  --color-info: var(--info);
+  --color-focus-ring: var(--focus-ring);
+  --color-scrim: var(--scrim);
+  --color-link-visited: var(--link-visited);
+  --color-map-selected: var(--map-selected);
+  --color-map-unselected: var(--map-unselected);
+  --color-chip-neutral-fg: var(--chip-neutral-fg);
+  --color-chip-neutral-bg: var(--chip-neutral-bg);
+  --color-chip-accent-fg: var(--chip-accent-fg);
+  --color-chip-accent-bg: var(--chip-accent-bg);
+  --color-chip-success-fg: var(--chip-success-fg);
+  --color-chip-success-bg: var(--chip-success-bg);
+  --color-chip-won-fg: var(--chip-won-fg);
+  --color-chip-won-bg: var(--chip-won-bg);
+  --color-chip-warning-fg: var(--chip-warning-fg);
+  --color-chip-warning-bg: var(--chip-warning-bg);
+  --color-chip-danger-fg: var(--chip-danger-fg);
+  --color-chip-danger-bg: var(--chip-danger-bg);
+  --color-chip-info-fg: var(--chip-info-fg);
+  --color-chip-info-bg: var(--chip-info-bg);
+  --color-meter-strong: var(--meter-strong);
+  --color-meter-fair: var(--meter-fair);
+  --color-meter-weak: var(--meter-weak);
+  --color-meter-unlikely: var(--meter-unlikely);
+  --color-meter-track: var(--meter-track);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-grid: var(--chart-grid);
+  --color-tile-blue-bg: var(--tile-blue-bg);
+  --color-tile-blue-fg: var(--tile-blue-fg);
+  --color-tile-violet-bg: var(--tile-violet-bg);
+  --color-tile-violet-fg: var(--tile-violet-fg);
+  --color-tile-green-bg: var(--tile-green-bg);
+  --color-tile-green-fg: var(--tile-green-fg);
+  --color-tile-amber-bg: var(--tile-amber-bg);
+  --color-tile-amber-fg: var(--tile-amber-fg);
+  --color-tile-rose-bg: var(--tile-rose-bg);
+  --color-tile-rose-fg: var(--tile-rose-fg);
+  --color-tile-slate-bg: var(--tile-slate-bg);
+  --color-tile-slate-fg: var(--tile-slate-fg);
+
+  /* Fonts: Geist everywhere (next/font vars --font-geist-sans / --font-geist-mono, see layout.tsx).
+     --font-display is an alias of sans so existing `font-display` classes keep compiling. */
+  --font-display: var(--font-geist-sans), "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: var(--font-geist-sans), "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Radii: r1 4 chips / r2 6 inputs / r3 8 buttons, menus / r4 10 cards / r5 12 dialogs */
+  --radius-r0: 0;
+  --radius-r1: 6px;
+  --radius-r2: 12px;
+  --radius-r3: 14px;
+  --radius-r4: 20px;
+  --radius-r5: 22px;
+  --radius-r6: 20px;
+  --radius-r7: 24px;
+  --radius-full: 999px;
+
+  /* Shadows: card (optional), l1 (menus/popovers/tooltips), l2 (dialogs/drawers), glow (focus) */
+  --shadow-card: 0 1px 2px rgba(30, 45, 100, 0.04), 0 8px 24px rgba(30, 45, 100, 0.05);
+  --shadow-l1: 0 4px 12px rgba(30, 45, 100, 0.08), 0 12px 32px rgba(30, 45, 100, 0.08), 0 0 0 1px #e4e8f1;
+  --shadow-l2: 0 24px 64px rgba(30, 45, 100, 0.18), 0 0 0 1px #e4e8f1;
+  --shadow-raise: 0 1px 2px rgba(30, 45, 100, 0.05), 0 6px 18px rgba(30, 45, 100, 0.07);
+  --shadow-glow: 0 0 0 3px rgba(31, 111, 235, 0.25);
+  --shadow-btn: 0 6px 16px rgba(31, 111, 235, 0.32);
+
+  /* Easing */
+  --ease-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Type scale (Geist): `type-<name>` utilities set family + size + line-height + weight + tracking;
+     `text-<name>` sets size and line-height only. */
+  --text-display-xl: 2rem;
+  --text-display-xl--line-height: 2.5rem;
+  --text-display-xl--letter-spacing: -0.02em;
+  --text-display-xl--font-weight: 600;
+  --text-display-l: 1.75rem;
+  --text-display-l--line-height: 2.25rem;
+  --text-display-l--letter-spacing: -0.015em;
+  --text-display-l--font-weight: 600;
+  --text-display-m: 1.375rem;
+  --text-display-m--line-height: 1.875rem;
+  --text-display-m--letter-spacing: -0.01em;
+  --text-display-m--font-weight: 600;
+  --text-title-l: 1.25rem;
+  --text-title-l--line-height: 1.75rem;
+  --text-title-l--letter-spacing: -0.005em;
+  --text-title-l--font-weight: 600;
+  --text-title-m: 1rem;
+  --text-title-m--line-height: 1.5rem;
+  --text-title-m--letter-spacing: 0;
+  --text-title-m--font-weight: 600;
+  --text-body-l: 1.125rem;
+  --text-body-l--line-height: 1.75rem;
+  --text-body-l--letter-spacing: 0;
+  --text-body-l--font-weight: 400;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5rem;
+  --text-body--letter-spacing: 0;
+  --text-body--font-weight: 400;
+  --text-body-s: 0.875rem;
+  --text-body-s--line-height: 1.25rem;
+  --text-body-s--letter-spacing: 0;
+  --text-body-s--font-weight: 400;
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.25rem;
+  --text-label--letter-spacing: 0;
+  --text-label--font-weight: 600;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-caption--letter-spacing: 0;
+  --text-caption--font-weight: 400;
+  --text-num-l: 1.75rem;
+  --text-num-l--line-height: 2rem;
+  --text-num-l--letter-spacing: -0.01em;
+  --text-num-l--font-weight: 600;
+  --text-num: 0.875rem;
+  --text-num--line-height: 1.25rem;
+  --text-num--letter-spacing: 0;
+  --text-num--font-weight: 400;
+  --text-num-s: 0.75rem;
+  --text-num-s--line-height: 1rem;
+  --text-num-s--letter-spacing: 0;
+  --text-num-s--font-weight: 400;
+
+  /* Animations */
+  --animate-drawer-in: drawer-in var(--dur-layer-in) var(--ease-enter) both;
+  --animate-dialog-in: dialog-in var(--dur-layer-in) var(--ease-enter) both;
+  --animate-popover-in: popover-in var(--dur-popover-in) var(--ease-enter) both;
+  --animate-fade-in: fade-in var(--dur-layer-in) var(--ease-enter) both;
+  --animate-skeleton: skeleton-pulse 1.2s ease-in-out infinite;
+  --animate-spin-linear: spin-linear 700ms linear infinite;
+  --animate-row-highlight: row-highlight 800ms var(--ease-enter) both;
+
+  @keyframes drawer-in {
+    from { opacity: 0; transform: translateX(16px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes dialog-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes popover-in {
+    from { opacity: 0; transform: translateY(-2px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes skeleton-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+  @keyframes spin-linear {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes row-highlight {
+    from { background-color: var(--accent-tint); }
+    to { background-color: transparent; }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Mobile -> desktop display sizes: 32/40, 28/36, 22/30 below 768px; 44/52, 32/40, 24/32 above. */
+@media (min-width: 768px) {
+  :root {
+    --text-display-xl: 2.75rem;
+    --text-display-xl--line-height: 3.25rem;
+    --text-display-l: 2rem;
+    --text-display-l--line-height: 2.5rem;
+    --text-display-m: 1.5rem;
+    --text-display-m--line-height: 2rem;
+  }
 }
+
+/* Utilities ---------------------------------------------------------------- */
+
+/* Type roles: family + size + line-height + weight + tracking in one class. All Geist. */
+/* Small raised element (nav pill, round icon buttons). The variable only exists inside [data-theme="soft"]. */
+@utility shadow-raise { box-shadow: var(--shadow-raise); }
+@utility type-display-xl { font-family: var(--font-sans); font-size: var(--text-display-xl); line-height: var(--text-display-xl--line-height); font-weight: 600; letter-spacing: -0.02em; text-wrap-style: balance; }
+@utility type-display-l { font-family: var(--font-sans); font-size: var(--text-display-l); line-height: var(--text-display-l--line-height); font-weight: 600; letter-spacing: -0.015em; text-wrap-style: balance; }
+@utility type-display-m { font-family: var(--font-sans); font-size: var(--text-display-m); line-height: var(--text-display-m--line-height); font-weight: 600; letter-spacing: -0.01em; text-wrap-style: balance; }
+@utility type-title-l { font-family: var(--font-sans); font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -0.005em; text-wrap-style: balance; }
+@utility type-title-m { font-family: var(--font-sans); font-size: 1rem; line-height: 1.5rem; font-weight: 600; text-wrap-style: balance; }
+@utility type-body-l { font-family: var(--font-sans); font-size: 1.125rem; line-height: 1.75rem; font-weight: 400; text-wrap-style: pretty; }
+@utility type-body { font-family: var(--font-sans); font-size: 0.9375rem; line-height: 1.5rem; font-weight: 400; }
+@utility type-body-s { font-family: var(--font-sans); font-size: 0.875rem; line-height: 1.25rem; font-weight: 400; }
+@utility type-label { font-family: var(--font-sans); font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; }
+@utility type-caption { font-family: var(--font-sans); font-size: 0.75rem; line-height: 1rem; font-weight: 400; }
+@utility type-num-l { font-family: var(--font-sans); font-size: 1.75rem; line-height: 2rem; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+@utility type-num { font-family: var(--font-sans); font-size: 0.875rem; line-height: 1.25rem; font-weight: 400; font-variant-numeric: tabular-nums; }
+@utility type-num-s { font-family: var(--font-sans); font-size: 0.75rem; line-height: 1rem; font-weight: 400; font-variant-numeric: tabular-nums; }
+
+/* Tabular figures on any text. */
+@utility tabular { font-variant-numeric: tabular-nums; }
+@utility tabular-nums-all { font-variant-numeric: tabular-nums slashed-zero; }
+
+/* Selected map areas: blue with a diagonal stripe. Unselected areas use bg-map-unselected. */
+@utility map-selected-stripe {
+  background-color: var(--map-selected);
+  background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.35) 0 2px, transparent 2px 6px);
+}
+
+/* Z-index scale: content 0, sticky 10, bar 20, popover 40, drawer 50, dialog 60, toast 100. */
+@utility z-sticky { z-index: 10; }
+@utility z-bar { z-index: 20; }
+@utility z-popover { z-index: 40; }
+@utility z-drawer { z-index: 50; }
+@utility z-dialog { z-index: 60; }
+@utility z-toast { z-index: 100; }
+
+/* Page padding. */
+@utility page-pad { padding-inline: var(--page-pad); }
+
+/* Screen-reader only. */
+@utility sr-only-ui {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* Base --------------------------------------------------------------------- */
+
+@layer base {
+  html {
+    font-size: 100%;
+    background: var(--bg-gradient) fixed, var(--bg);
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: auto;
+  }
+
+  body {
+    background: var(--bg-gradient) fixed, var(--bg);
+    min-height: 100dvh;
+    color: var(--text-1);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4, h5, h6 { text-wrap: balance; font-weight: 600; color: var(--heading); }
+  h1 { font-size: 1.375rem; line-height: 1.75rem; }
+  p, li, dd { text-wrap: pretty; }
+
+  /* Geist Mono only for IDs, code and solicitation numbers. */
+  code, kbd, samp, .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  a { color: var(--accent); font-weight: 600; text-decoration: none; }
+  a:hover { color: var(--accent-hover); text-decoration: underline; text-underline-offset: 2px; }
+  .prose-link { text-decoration: underline; text-underline-offset: 2px; }
+  .prose-link:visited { color: var(--link-visited); }
+
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
+
+  /* Focus: never removed. Text inputs swap the outline for border + glow (see ui/styles.ts). */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  :focus:not(:focus-visible) { outline: none; }
+  input:not([type="checkbox"]):not([type="radio"]):focus-visible,
+  textarea:focus-visible { outline: none; }
+
+  ::selection { background: var(--selection); color: var(--text-1); }
+
+  ::placeholder { color: var(--text-3); opacity: 1; }
+
+  /* Form controls at 16px on small screens to stop iOS zoom. */
+  @media (max-width: 767px) {
+    input, select, textarea { font-size: 1rem; }
+  }
+
+  /* Skip link, first in tab order. */
+  .skip-link {
+    position: absolute; left: 8px; top: -48px; z-index: 100;
+    background: var(--surface); color: var(--accent);
+    border: 1px solid var(--border-strong); border-radius: var(--r-3);
+    padding: 8px 12px; font-size: 0.875rem; font-weight: 600;
+  }
+  .skip-link:focus { top: 8px; }
+
+  table { border-collapse: separate; border-spacing: 0; }
+}
+
+/* Reduced motion: transitions off, animations off, no smooth scroll. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-skeleton { animation: none !important; opacity: 1; }
+}
+
+/* ==========================================================================
+   App scope (`data-theme="soft"` on AppShell root and mirrored onto <body>). The root tokens
+   already carry the lavender/sky language, so this scope only adds the frame, card, pill and
+   icon-tile conventions. Class conventions for pages:
+     .ui-card        white rounded-r6 card, hairline border, soft shadow (use on any panel)
+     .ui-tile + .ui-tile-{blue,violet,green,amber,rose,slate}   40px rounded icon tile
+     .ui-delta       green delta chip ("+2.7%"); add .ui-delta-down for negative
+     .ui-pill        floating white pill container (top-right links, segmented groups)
+   ========================================================================== */
+[data-theme="soft"] {
+  --canvas: transparent;
+}
+
+.soft-canvas { background: var(--bg-gradient), var(--bg); }
+.soft-frame { background: transparent; }
+
+/* Big-screen density: the logged-in app renders at 90% so more fits on screen. */
+html:has(body[data-theme="soft"]) { --app-zoom: 0.9; zoom: var(--app-zoom); }
+.soft-canvas { height: calc(100dvh / var(--app-zoom, 1)); }
+
+/* Existing cards (rounded-r4 + border + white) keep a hairline border and soft shadow. */
+[data-theme="soft"] .rounded-r4.border-border.bg-surface { box-shadow: var(--shadow-card); }
+
+.ui-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-6);
+  box-shadow: var(--shadow-card);
+}
+.ui-tile {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 40px; height: 40px; border-radius: 14px;
+  background: var(--tile-blue-bg); color: var(--tile-blue-fg);
+}
+.ui-tile-blue { background: var(--tile-blue-bg); color: var(--tile-blue-fg); }
+.ui-tile-violet { background: var(--tile-violet-bg); color: var(--tile-violet-fg); }
+.ui-tile-green { background: var(--tile-green-bg); color: var(--tile-green-fg); }
+.ui-tile-amber { background: var(--tile-amber-bg); color: var(--tile-amber-fg); }
+.ui-tile-rose { background: var(--tile-rose-bg); color: var(--tile-rose-fg); }
+.ui-tile-slate { background: var(--tile-slate-bg); color: var(--tile-slate-fg); }
+.ui-delta {
+  display: inline-flex; align-items: center; gap: 2px; border-radius: 999px; padding: 2px 8px;
+  font-size: 0.75rem; line-height: 1rem; font-weight: 600; font-variant-numeric: tabular-nums;
+  background: var(--chip-success-bg); color: var(--chip-success-fg);
+}
+.ui-delta-down { background: var(--chip-danger-bg); color: var(--chip-danger-fg); }
+.ui-pill {
+  display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 4px;
+  background: rgba(255, 255, 255, 0.85); border: 1px solid var(--border); box-shadow: var(--shadow-raise);
+}
+
+/* Buttons are pills; primary gets a blue glow shadow. Hooks live in ui/Button.tsx and ui/StatusChip.tsx. */
+.ui-btn { border-radius: 999px; }
+.ui-btn[class~="bg-accent-button"] { box-shadow: var(--shadow-btn); }
+.ui-btn[class~="bg-accent-button"]:disabled { box-shadow: none; }
+.ui-btn[class~="bg-surface"] { box-shadow: 0 1px 2px rgba(30, 45, 100, 0.05); }
+.ui-chip { border-radius: 999px; padding-inline: 8px; }
+
+/* Thin scrollbars on the scroll container. */
+[data-theme="soft"] #main { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18px); mask-image: linear-gradient(to bottom, transparent 0, #000 18px); }
+
+/* Hide scrollbars everywhere. Scrolling by wheel, touch, keyboard and drag still works. */
+* { scrollbar-width: none; -ms-overflow-style: none; }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }

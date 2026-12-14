@@ -1,0 +1,47 @@
+/* Map colours live here once; everything else uses design tokens. */
+.panel {
+  --map-off: #d5d8dc;
+  --map-hover: #b9bfc6;
+  --map-on: #008af6;
+  --map-on-2: #3aa5fb;
+  --map-req: #cfe6fb;
+  --map-line: #ffffff;
+  background: #f4f6f5;
+  border-radius: 6px;
+  position: relative;
+}
+.scroll { overflow-x: auto; border-radius: 6px; }
+.wide { min-width: 440px; }
+.svg { display: block; width: 100%; height: auto; max-height: 460px; touch-action: manipulation; }
+.state {
+  fill: var(--map-off);
+  stroke: var(--map-line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  cursor: pointer;
+  outline: none;
+  transition: fill 120ms;
+}
+.state:hover { fill: var(--map-hover); }
+.state[data-req="true"] { fill: var(--map-req); }
+.state[data-req="true"]:hover { fill: #b3d7f8; }
+.state[data-on="true"]:hover { filter: brightness(1.08); }
+.stateInert { pointer-events: none; }
+.ring { fill: none; stroke: var(--focus-ring, #0057b8); stroke-width: 2.5; vector-effect: non-scaling-stroke; pointer-events: none; stroke-linejoin: round; }
+.dc { cursor: pointer; outline: none; }
+.dcBox { fill: var(--map-off); stroke: var(--map-line); stroke-width: 1; transition: fill 120ms; }
+.dc:hover .dcBox { fill: var(--map-hover); }
+.dc[data-req="true"] .dcBox { fill: var(--map-req); }
+.dc[data-on="true"] .dcBox { fill: var(--map-on); }
+.dcText { font: 600 11px var(--font-sans, system-ui), sans-serif; fill: #3a424b; pointer-events: none; }
+.dc[data-on="true"] .dcText { fill: #fff; }
+.dc:focus-visible .dcBox { stroke: var(--focus-ring, #0057b8); stroke-width: 2.5; }
+.dcLine { stroke: #9aa1a9; stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; }
+.code { font: 600 13px var(--font-sans, system-ui), sans-serif; fill: #3a424b; pointer-events: none; text-anchor: middle; dominant-baseline: central; }
+.codeOn { fill: #fff; paint-order: stroke; stroke: rgba(0, 60, 120, 0.55); stroke-width: 2.5px; stroke-linejoin: round; }
+.tip {
+  position: absolute; left: 10px; top: 10px; pointer-events: none;
+  background: #fff; border-radius: 6px; padding: 3px 8px; font: 500 12px var(--font-sans, system-ui), sans-serif; color: #232d36;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}

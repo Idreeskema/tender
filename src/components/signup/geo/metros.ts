@@ -1,0 +1,57 @@
+/** Curated mock metro areas: state -> county names (matched against the county list at runtime). */
+export type Metro = { id: string; name: string; parts: Record<string, string[]> };
+
+const m = (name: string, parts: Record<string, string[]>): Metro => ({
+  id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, ""), name, parts,
+});
+
+export const METROS: Metro[] = [
+  m("New York-Newark Metro", { NY: ["New York", "Kings", "Queens", "Bronx", "Richmond", "Westchester", "Nassau", "Suffolk", "Rockland"], NJ: ["Bergen", "Hudson", "Essex", "Middlesex", "Union", "Passaic", "Morris"] }),
+  m("Los Angeles Metro", { CA: ["Los Angeles", "Orange"] }),
+  m("Chicago Metro", { IL: ["Cook", "DuPage", "Lake", "Will", "Kane", "McHenry"] }),
+  m("Dallas-Fort Worth Metro", { TX: ["Dallas", "Tarrant", "Collin", "Denton", "Rockwall", "Ellis", "Kaufman", "Johnson", "Parker"] }),
+  m("Houston Metro", { TX: ["Harris", "Fort Bend", "Montgomery", "Brazoria", "Galveston", "Liberty", "Waller"] }),
+  m("Washington DC Metro", { DC: ["District of Columbia"], VA: ["Arlington", "Fairfax", "Loudoun", "Prince William", "Alexandria"], MD: ["Montgomery", "Prince George's"] }),
+  m("Miami Metro", { FL: ["Miami-Dade", "Broward", "Palm Beach"] }),
+  m("Philadelphia Metro", { PA: ["Philadelphia", "Montgomery", "Bucks", "Delaware", "Chester"], NJ: ["Camden", "Burlington", "Gloucester"] }),
+  m("Atlanta Metro", { GA: ["Fulton", "DeKalb", "Cobb", "Gwinnett", "Clayton", "Cherokee", "Henry"] }),
+  m("Boston Metro", { MA: ["Suffolk", "Middlesex", "Norfolk", "Essex", "Plymouth"] }),
+  m("Phoenix Metro", { AZ: ["Maricopa", "Pinal"] }),
+  m("San Francisco Bay Area", { CA: ["San Francisco", "Alameda", "Contra Costa", "San Mateo", "Santa Clara", "Marin"] }),
+  m("Inland Empire", { CA: ["Riverside", "San Bernardino"] }),
+  m("Detroit Metro", { MI: ["Wayne", "Oakland", "Macomb"] }),
+  m("Seattle Metro", { WA: ["King", "Snohomish", "Pierce"] }),
+  m("Minneapolis-St. Paul Metro", { MN: ["Hennepin", "Ramsey", "Dakota", "Anoka", "Washington"] }),
+  m("San Diego Metro", { CA: ["San Diego"] }),
+  m("Tampa Bay Metro", { FL: ["Hillsborough", "Pinellas", "Pasco"] }),
+  m("Denver Metro", { CO: ["Denver", "Arapahoe", "Jefferson", "Adams", "Douglas", "Boulder"] }),
+  m("Baltimore Metro", { MD: ["Baltimore", "Anne Arundel", "Howard", "Harford"] }),
+  m("St. Louis Metro", { MO: ["St. Louis", "St. Charles", "Jefferson"], IL: ["St. Clair", "Madison"] }),
+  m("Orlando Metro", { FL: ["Orange", "Seminole", "Osceola", "Lake"] }),
+  m("Charlotte Metro", { NC: ["Mecklenburg", "Union", "Cabarrus", "Gaston"], SC: ["York"] }),
+  m("San Antonio Metro", { TX: ["Bexar", "Comal", "Guadalupe"] }),
+  m("Portland Metro", { OR: ["Multnomah", "Washington", "Clackamas"], WA: ["Clark"] }),
+  m("Sacramento Metro", { CA: ["Sacramento", "Placer", "El Dorado", "Yolo"] }),
+  m("Pittsburgh Metro", { PA: ["Allegheny", "Beaver", "Washington", "Butler"] }),
+  m("Austin Metro", { TX: ["Travis", "Williamson", "Hays", "Bastrop", "Caldwell"] }),
+  m("Las Vegas Metro", { NV: ["Clark"] }),
+  m("Cincinnati Metro", { OH: ["Hamilton", "Butler", "Warren", "Clermont"], KY: ["Kenton", "Boone", "Campbell"] }),
+  m("Kansas City Metro", { MO: ["Jackson", "Clay", "Platte"], KS: ["Johnson", "Wyandotte"] }),
+  m("Columbus Metro", { OH: ["Franklin", "Delaware", "Licking"] }),
+  m("Indianapolis Metro", { IN: ["Marion", "Hamilton", "Hendricks", "Johnson"] }),
+  m("Cleveland Metro", { OH: ["Cuyahoga", "Lake", "Lorain", "Geauga"] }),
+  m("Nashville Metro", { TN: ["Davidson", "Williamson", "Rutherford", "Wilson"] }),
+  m("Hampton Roads Metro", { VA: ["Virginia Beach", "Norfolk", "Chesapeake", "Newport News", "Hampton"] }),
+  m("Providence Metro", { RI: ["Providence", "Kent", "Bristol", "Washington"] }),
+  m("Milwaukee Metro", { WI: ["Milwaukee", "Waukesha", "Ozaukee", "Washington"] }),
+  m("Jacksonville Metro", { FL: ["Duval", "St. Johns", "Clay", "Nassau"] }),
+  m("Oklahoma City Metro", { OK: ["Oklahoma", "Cleveland", "Canadian"] }),
+  m("Tulsa Metro", { OK: ["Tulsa", "Creek", "Osage", "Rogers", "Wagoner"] }),
+  m("Raleigh-Durham Metro", { NC: ["Wake", "Durham", "Orange", "Johnston"] }),
+  m("Salt Lake City Metro", { UT: ["Salt Lake", "Davis", "Tooele"] }),
+  m("New Orleans Metro", { LA: ["Orleans", "Jefferson", "St. Tammany"] }),
+  m("Honolulu Metro", { HI: ["Honolulu"] }),
+  m("Albuquerque Metro", { NM: ["Bernalillo", "Sandoval"] }),
+];
+
+export const metroById = (id: string) => METROS.find((x) => x.id === id);
